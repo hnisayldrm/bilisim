@@ -47,6 +47,10 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  input, select {
+    user-select: text;
+  }
+
   body {
     font-family: 'Nunito', sans-serif;
     margin: 0;
@@ -217,13 +221,13 @@
 
       <div class="flex items-center gap-2 sm:gap-3">
         <!-- Tema Değiştirici -->
-        <button id="themeToggleBtn" onclick="toggleTheme()" class="theme-btn-secondary px-3 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm" title="Tema Değiştir">
+        <button id="themeToggleBtn" onclick="toggleTheme()" class="theme-btn-secondary px-3 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm cursor-pointer" title="Tema Değiştir">
           <span id="themeIcon">🌸</span>
           <span id="themeLabel">Pembe Tema</span>
         </button>
 
         <!-- Ses Aç/Kapa -->
-        <button id="soundToggleBtn" onclick="toggleSound()" class="theme-btn-secondary px-3 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm" title="Ses Efektleri">
+        <button id="soundToggleBtn" onclick="toggleSound()" class="theme-btn-secondary px-3 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm cursor-pointer" title="Ses Efektleri">
           <span id="soundIcon">🔊</span>
           <span class="hidden md:inline" id="soundLabel">Ses Açık</span>
         </button>
@@ -235,7 +239,7 @@
         </button>
 
         <!-- Ana Menü Butonu (Oyun İçinde Görünür) -->
-        <button id="navHomeBtn" onclick="returnToMenu()" class="hidden bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-300 px-3 py-2 rounded-xl font-bold text-xs sm:text-sm transition">
+        <button id="navHomeBtn" onclick="returnToMenu()" class="hidden bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-300 px-3 py-2 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer">
           🏠 Menü
         </button>
       </div>
@@ -671,7 +675,6 @@ function playSound(type) {
     const now = audioCtx.currentTime;
 
     if (type === 'correct') {
-      // Neşeli yükselen akor
       [523.25, 659.25, 783.99].forEach((freq, i) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -685,7 +688,6 @@ function playSound(type) {
         osc.stop(now + i * 0.06 + 0.26);
       });
     } else if (type === 'wrong') {
-      // Düşük tonlu uyarı sesi
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'sawtooth';
@@ -1017,7 +1019,6 @@ const WORD_COMMANDS = [
     questionPrompt: "Tablo Düzeni sekmesindeki 9 konumlu bu hizalama ızgarası ne işe yarar?",
     svg: `<svg viewBox="0 0 130 100" class="w-full h-full max-h-28">
       <rect x="16" y="8" width="98" height="84" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-      <!-- 3x3 Izgara -->
       <rect x="26" y="16" width="22" height="18" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
       <line x1="29" y1="20" x2="42" y2="20" stroke="#2b579a" stroke-width="2"/>
       <rect x="54" y="16" width="22" height="18" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
@@ -1027,7 +1028,6 @@ const WORD_COMMANDS = [
 
       <rect x="26" y="41" width="22" height="18" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
       <line x1="29" y1="50" x2="42" y2="50" stroke="#2b579a" stroke-width="2"/>
-      <!-- Ortada Seçili -->
       <rect x="52" y="39" width="26" height="22" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
       <line x1="58" y1="50" x2="72" y2="50" stroke="#1d4ed8" stroke-width="2.5"/>
       <rect x="82" y="41" width="22" height="18" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
@@ -1064,14 +1064,63 @@ const WORD_COMMANDS = [
 ];
 
 // ============================================================================
-// 4. GENEL OYUN DURUMU VE YARDIMCI FONKSİYONLAR
+// 4. GENEL OYUN DURUMU, KAYIT SİSTEMİ VE YARDIMCI FONKSİYONLAR
 // ============================================================================
 let currentMode = null; // 'quiz' | 'match'
 let playerName = 'Oyuncu';
+let playerClass = 'Belirtilmedi';
 
-function getPlayerName() {
-  const raw = document.getElementById('playerNameInput').value.trim();
-  return raw.length > 0 ? raw : 'Oyuncu';
+const STORAGE_KEY_RESULTS = 'word_game_student_results_v1';
+const STORAGE_KEY_CLOUD_URL = 'word_game_cloud_endpoint_v1';
+const TEACHER_PIN = '1234';
+
+// URL parametresiyle gelen bulut bağlantısını otomatik algıla (Öğrenci paylaşım linki için)
+(function initCloudFromUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const cloudParam = params.get('cloud');
+    if (cloudParam) {
+      const decoded = atob(cloudParam);
+      if (decoded.startsWith('http')) {
+        localStorage.setItem(STORAGE_KEY_CLOUD_URL, decoded);
+      }
+    }
+  } catch (e) {}
+})();
+
+function getCloudEndpoint() {
+  return (localStorage.getItem(STORAGE_KEY_CLOUD_URL) || '').trim();
+}
+
+function setQuickClass(cls) {
+  playSound('click');
+  const input = document.getElementById('playerClassInput');
+  input.value = cls + ' / ';
+  input.focus();
+}
+
+function validateAndSetPlayer() {
+  const nameRaw = document.getElementById('playerNameInput').value.trim();
+  const classRaw = document.getElementById('playerClassInput').value.trim();
+  const warningEl = document.getElementById('nameWarningMsg');
+
+  if (!nameRaw) {
+    warningEl.classList.remove('hidden');
+    document.getElementById('playerNameInput').focus();
+    playSound('wrong');
+    return false;
+  }
+
+  warningEl.classList.add('hidden');
+  playerName = nameRaw;
+  playerClass = classRaw || 'Belirtilmedi';
+  return true;
+}
+
+function getPlayerBadgeText() {
+  return playerClass && playerClass !== 'Belirtilmedi'
+    ? `${playerName} (${playerClass})`
+    : playerName;
 }
 
 function shuffleArray(arr) {
@@ -1126,10 +1175,10 @@ let quizState = {
 };
 
 function startQuizMode() {
+  if (!validateAndSetPlayer()) return;
   playSound('click');
   currentMode = 'quiz';
-  playerName = getPlayerName();
-  document.getElementById('quizPlayerDisplay').textContent = playerName;
+  document.getElementById('quizPlayerDisplay').textContent = getPlayerBadgeText();
 
   quizState = {
     timer: 60,
@@ -1198,7 +1247,6 @@ function updateQuizHUD() {
 }
 
 function buildQuizQuestion(cmd) {
-  // Soru tipi rastgele: %50 Görev Açıklaması sor, %50 Komut Adı sor
   const askTask = Math.random() < 0.55;
   const distractors = shuffleArray(WORD_COMMANDS.filter(c => c.id !== cmd.id)).slice(0, 3);
 
@@ -1211,7 +1259,7 @@ function buildQuizQuestion(cmd) {
     correctText = cmd.shortDesc;
     options = shuffleArray([cmd.shortDesc, ...distractors.map(d => d.shortDesc)]);
   } else {
-    promptText = `Görselde gösterilen Microsoft Word komutunun adı nedir?`;
+    promptText = 'Görselde gösterilen Microsoft Word komutunun adı nedir?';
     correctText = cmd.name;
     options = shuffleArray([cmd.name, ...distractors.map(d => d.name)]);
   }
@@ -1334,10 +1382,10 @@ let matchState = {
 };
 
 function startMatchMode() {
+  if (!validateAndSetPlayer()) return;
   playSound('click');
   currentMode = 'match';
-  playerName = getPlayerName();
-  document.getElementById('matchPlayerDisplay').textContent = playerName;
+  document.getElementById('matchPlayerDisplay').textContent = getPlayerBadgeText();
 
   const shuffledAll = shuffleArray(WORD_COMMANDS);
   const roundsData = [
@@ -1497,85 +1545,9 @@ function checkMatchPair() {
 }
 
 // ============================================================================
-// 7. OYUN SONU EKRANI VE RAPORLAMA
-// ============================================================================
-// 4. GENEL OYUN DURUMU, KAYIT SİSTEMİ VE YARDIMCI FONKSİYONLAR
-// ============================================================================
-let currentMode = null; // 'quiz' | 'match'
-let playerName = 'Oyuncu';
-let playerClass = '-';
-
-const STORAGE_KEY_RESULTS = 'word_game_student_results_v1';
-const STORAGE_KEY_CLOUD_URL = 'word_game_cloud_endpoint_v1';
-const TEACHER_PIN = '1234';
-
-// URL parametresiyle gelen bulut bağlantısını otomatik algıla (Öğrenci paylaşım linki için)
-(function initCloudFromUrl() {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const cloudParam = params.get('cloud');
-    if (cloudParam) {
-      const decoded = atob(cloudParam);
-      if (decoded.startsWith('http')) {
-        localStorage.setItem(STORAGE_KEY_CLOUD_URL, decoded);
-      }
-    }
-  } catch (e) {}
-})();
-
-function getCloudEndpoint() {
-  return (localStorage.getItem(STORAGE_KEY_CLOUD_URL) || '').trim();
-}
-
-function setQuickClass(cls) {
-  playSound('click');
-  const input = document.getElementById('playerClassInput');
-  input.value = cls + ' / ';
-  input.focus();
-}
-
-function validateAndSetPlayer() {
-  const nameRaw = document.getElementById('playerNameInput').value.trim();
-  const classRaw = document.getElementById('playerClassInput').value.trim();
-  const warningEl = document.getElementById('nameWarningMsg');
-
-  if (!nameRaw) {
-    warningEl.classList.remove('hidden');
-    document.getElementById('playerNameInput').focus();
-    playSound('wrong');
-    return false;
-  }
-
-  warningEl.classList.add('hidden');
-  playerName = nameRaw;
-  playerClass = classRaw || 'Belirtilmedi';
-  return true;
-}
-
-function shuffleArray(arr) {
-// ... existing code ... -->
-function startQuizMode() {
-  if (!validateAndSetPlayer()) return;
-  playSound('click');
-  currentMode = 'quiz';
-  document.getElementById('quizPlayerDisplay').textContent = `${playerName} (${playerClass})`;
-
-  quizState = {
-    timer: 60,
-// ... existing code ... -->
-function startMatchMode() {
-  if (!validateAndSetPlayer()) return;
-  playSound('click');
-  currentMode = 'match';
-  document.getElementById('matchPlayerDisplay').textContent = `${playerName} (${playerClass})`;
-
-  const shuffledAll = shuffleArray(WORD_COMMANDS);
-// ... existing code ... -->
-// ============================================================================
 // 7. OYUN SONU EKRANI, SONUÇ KAYDETME VE ÖĞRETMEN PANELİ
 // ============================================================================
 async function saveGameResultRecord(record) {
-  // 1) Yerel hafızaya kaydet (localStorage)
   let existing = [];
   try {
     existing = JSON.parse(localStorage.getItem(STORAGE_KEY_RESULTS) || '[]');
@@ -1588,7 +1560,6 @@ async function saveGameResultRecord(record) {
   const statusText = document.getElementById('saveStatusText');
   statusText.textContent = 'Sonucun bu cihaza kaydedildi!';
 
-  // 2) Bulut bağlantısı varsa uzaktaki öğretmen listesine de gönder
   const endpoint = getCloudEndpoint();
   if (endpoint) {
     try {
@@ -1604,7 +1575,6 @@ async function saveGameResultRecord(record) {
           statusText.textContent = '✅ Sonucun öğretmen listesine başarıyla gönderildi!';
         }
       } else {
-        // Google Apps Script veya özel webhook desteği
         await fetch(endpoint, {
           method: 'POST',
           mode: 'no-cors',
@@ -1643,7 +1613,6 @@ function finishGame() {
     document.getElementById('endExtraValue').textContent = '3 / 3';
   }
 
-  // Sonucu kayıt altına al
   const now = new Date();
   const formattedDate = now.toLocaleDateString('tr-TR') + ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   saveGameResultRecord({
@@ -1657,9 +1626,35 @@ function finishGame() {
     date: formattedDate
   });
 
-  // Başarı Rozeti Hesapla
+  // Başarı Rozeti ve İstatistikleri Güncelle
   let badgeIcon = '🥉';
-// ... existing code ... -->
+  if (score >= 140) badgeIcon = '🏆';
+  else if (score >= 80) badgeIcon = '🥈';
+
+  document.getElementById('endBadgeIcon').textContent = badgeIcon;
+  document.getElementById('endSubtitle').textContent = `Tebrikler ${getPlayerBadgeText()}! İşte performans özetin:`;
+  document.getElementById('endTotalScore').textContent = score;
+  document.getElementById('endCorrectCount').textContent = correct;
+  document.getElementById('endWrongCount').textContent = wrong;
+
+  // Hatalı Komutları Listele
+  const mistakesContainer = document.getElementById('mistakesContainer');
+  const mistakesList = document.getElementById('mistakesList');
+
+  if (mistakes.length > 0) {
+    mistakesContainer.classList.remove('hidden');
+    document.getElementById('mistakeCountBadge').textContent = mistakes.length;
+    mistakesList.innerHTML = mistakes.map(cmd => `
+      <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 flex items-center gap-3">
+        <div class="w-14 h-12 shrink-0 bg-white rounded-lg border border-slate-200 p-1 flex items-center justify-center">
+          ${cmd.svg}
+        </div>
+        <div>
+          <div class="font-extrabold text-sm text-slate-800">${cmd.name} <span class="text-xs font-bold text-rose-600">(${cmd.tab})</span></div>
+          <div class="text-xs font-semibold text-slate-600">${cmd.shortDesc}</div>
+        </div>
+      </div>
+    `).join('');
   } else {
     mistakesContainer.classList.add('hidden');
   }
@@ -1739,12 +1734,16 @@ function updateShareLinkPreview() {
 
 function copyStudentShareLink() {
   const linkText = document.getElementById('shareLinkPreview').textContent;
-  const tempInput = document.createElement('input');
-  tempInput.value = linkText;
-  document.body.appendChild(tempInput);
-  tempInput.select();
-  document.execCommand('copy');
-  document.body.removeChild(tempInput);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(linkText).catch(() => {});
+  } else {
+    const tempInput = document.createElement('input');
+    tempInput.value = linkText;
+    document.body.appendChild(tempInput);
+    tempInput.select();
+    document.execCommand('copy');
+    document.body.removeChild(tempInput);
+  }
 
   playSound('correct');
   const fb = document.getElementById('cloudConfigFeedback');
@@ -1772,7 +1771,6 @@ async function refreshTeacherResults() {
         const data = await res.json();
         if (data) {
           const cloudList = Object.values(data);
-          // Yerel ve bulut kayıtlarını id'ye göre birleştir
           const map = new Map();
           [...cloudList, ...localList].forEach(item => {
             if (item && item.id) map.set(item.id, item);
@@ -1805,7 +1803,6 @@ function renderTeacherTable() {
     return matchesSearch && matchesMode;
   });
 
-  // İstatistikleri güncelle
   document.getElementById('statTotalPlays').textContent = filtered.length;
   if (filtered.length > 0) {
     const sum = filtered.reduce((acc, r) => acc + (Number(r.score) || 0), 0);
@@ -1853,7 +1850,6 @@ function exportResultsCSV() {
   if (cachedTeacherRecords.length === 0) return;
   playSound('click');
 
-  // Türkçe Excel uyumlu UTF-8 BOM + noktalı virgül ayırıcı
   const headers = ['Sıra', 'Adı Soyadı', 'Sınıf / No', 'Oyun Modu', 'Puan', 'Doğru', 'Yanlış', 'Tarih / Saat'];
   const rows = cachedTeacherRecords.map((r, i) => [
     i + 1,
