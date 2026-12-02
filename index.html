@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microsoft Word Komutları ve Görevleri Oyunu</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-gradient-1: #fff1f2;
+    --bg-gradient-2: #ffe4e6;
+    --bg-gradient-3: #fecdd3;
+    --primary: #e11d48;
+    --primary-hover: #be123c;
+    --primary-light: #ffe4e6;
+    --primary-border: #fda4af;
+    --secondary: #f97316;
+    --accent: #ec4899;
+    --card-bg: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --header-bg: rgba(255, 255, 255, 0.92);
+    --shadow-color: rgba(225, 29, 72, 0.14);
+  }
+
+  body.theme-blue {
+    --bg-gradient-1: #eff6ff;
+    --bg-gradient-2: #dbeafe;
+    --bg-gradient-3: #bfdbfe;
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --primary-light: #dbeafe;
+    --primary-border: #93c5fd;
+    --secondary: #0284c7;
+    --accent: #2563eb;
+    --card-bg: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --header-bg: rgba(255, 255, 255, 0.94);
+    --shadow-color: rgba(29, 78, 216, 0.15);
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 50%, var(--bg-gradient-3) 100%);
+    color: var(--text-main);
+    transition: background 0.4s ease, color 0.3s ease;
+    overflow-x: hidden;
+  }
+
+  .theme-header {
+    background: var(--header-bg);
+    backdrop-filter: blur(10px);
+    border-bottom: 2px solid var(--primary-border);
+    box-shadow: 0 4px 20px var(--shadow-color);
+  }
+
+  .theme-btn-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    color: #ffffff;
+    box-shadow: 0 6px 16px var(--shadow-color);
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .theme-btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.01);
+    filter: brightness(1.06);
+  }
+
+  .theme-btn-primary:active:not(:disabled) {
+    transform: translateY(1px) scale(0.99);
+  }
+
+  .theme-btn-secondary {
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 2px solid var(--primary-border);
+    transition: all 0.2s ease;
+  }
+
+  .theme-btn-secondary:hover:not(:disabled) {
+    background: var(--primary);
+    color: #ffffff;
+  }
+
+  .game-card {
+    background: var(--card-bg);
+    border: 2px solid var(--primary-border);
+    box-shadow: 0 12px 32px var(--shadow-color);
+    border-radius: 1.5rem;
+  }
+
+  .option-btn {
+    background: #ffffff;
+    border: 2.5px solid #e2e8f0;
+    border-radius: 1rem;
+    transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    text-align: left;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    transform: translateY(-2px);
+  }
+
+  .option-btn.correct {
+    background: #dcfce7 !important;
+    border-color: #16a34a !important;
+    color: #14532d !important;
+    transform: scale(1.01);
+  }
+
+  .option-btn.wrong {
+    background: #fee2e2 !important;
+    border-color: #dc2626 !important;
+    color: #7f1d1d !important;
+    animation: shake 0.4s ease;
+  }
+
+  .match-card {
+    background: #ffffff;
+    border: 2.5px solid #cbd5e1;
+    border-radius: 1rem;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .match-card:hover:not(.matched) {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px var(--shadow-color);
+  }
+
+  .match-card.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    box-shadow: 0 0 0 4px var(--primary-border);
+    transform: scale(1.02);
+  }
+
+  .match-card.matched {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #14532d;
+    cursor: default;
+    opacity: 0.92;
+  }
+
+  .match-card.error-shake {
+    background: #fee2e2;
+    border-color: #dc2626;
+    animation: shake 0.42s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+
+  @keyframes pulseDanger {
+    0%, 100% { transform: scale(1); background-color: #fee2e2; color: #dc2626; border-color: #ef4444; }
+    50% { transform: scale(1.08); background-color: #dc2626; color: #ffffff; border-color: #b91c1c; }
+  }
+
+  .timer-warning {
+    animation: pulseDanger 0.8s infinite;
+  }
+
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .animate-pop {
+    animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  .svg-showcase {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+</style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- ÜST GEZİNTİ VE AYAR ÇUBUĞU -->
+  <header class="theme-header sticky top-0 z-30 px-3 sm:px-6 py-3">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="confirmReturnHome()">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-white font-black text-xl shadow-md" style="background: var(--primary);">
+          W
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-extrabold leading-tight" style="color: var(--primary);">Microsoft Word Komutları</h1>
+          <p class="text-xs sm:text-sm font-semibold text-slate-500 hidden sm:block">Etkileşimli Şerit ve Görev Öğrenme Oyunu</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Tema Değiştirici -->
+        <button id="themeToggleBtn" onclick="toggleTheme()" class="theme-btn-secondary px-3 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm" title="Tema Değiştir">
+          <span id="themeIcon">🌸</span>
+          <span id="themeLabel">Pembe Tema</span>
+        </button>
+
+        <!-- Ses Aç/Kapa -->
+        <button id="soundToggleBtn" onclick="toggleSound()" class="theme-btn-secondary px-3 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm" title="Ses Efektleri">
+          <span id="soundIcon">🔊</span>
+          <span class="hidden md:inline" id="soundLabel">Ses Açık</span>
+        </button>
+
+        <!-- Öğretmen Paneli Butonu -->
+        <button id="teacherPanelBtn" onclick="openTeacherModal()" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Öğrenci Sonuçları ve Ayarlar">
+          <span>📊</span>
+          <span class="hidden sm:inline">Öğretmen Paneli</span>
+        </button>
+
+        <!-- Ana Menü Butonu (Oyun İçinde Görünür) -->
+        <button id="navHomeBtn" onclick="returnToMenu()" class="hidden bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-300 px-3 py-2 rounded-xl font-bold text-xs sm:text-sm transition">
+          🏠 Menü
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ANA İÇERİK ALANI -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8 flex flex-col justify-center">
+
+    <!-- 1. BAŞLANGIÇ EKRANI (ANA MENÜ) -->
+    <section id="startScreen" class="animate-pop max-w-4xl mx-auto w-full">
+      <div class="game-card p-6 sm:p-10 text-center">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold mb-4" style="background: var(--primary-light); color: var(--primary);">
+          ✨ Bilişim Teknolojileri ve Yazılım • Akıllı Tahta Uyumlu
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-black mb-3 text-slate-800">
+          Word Şerit Komutlarını Ne Kadar İyi Tanıyorsun?
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-lg max-w-2xl mx-auto mb-6 font-medium">
+          18 temel Microsoft Word simgesini ve görevini öğren, bilgini iki farklı eğlenceli oyun moduyla test et!
+        </p>
+
+        <!-- Oyuncu Adı ve Sınıf Girişi -->
+        <div class="max-w-xl mx-auto mb-8 bg-slate-50/90 p-4 sm:p-5 rounded-2xl border-2 text-left" style="border-color: var(--primary-border);">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-3">
+            <div class="sm:col-span-7">
+              <label for="playerNameInput" class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1">
+                👤 Öğrenci Adı Soyadı <span class="text-rose-600">*</span>
+              </label>
+              <input id="playerNameInput" type="text" maxlength="32" placeholder="Örn: Zeynep Yılmaz"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:outline-none text-sm sm:text-base font-bold text-slate-800 bg-white transition"
+                style="border-color: var(--primary-border);" />
+            </div>
+            <div class="sm:col-span-5">
+              <label for="playerClassInput" class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1">
+                🏫 Sınıf / No
+              </label>
+              <input id="playerClassInput" type="text" maxlength="16" placeholder="Örn: 5-A / 142"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:outline-none text-sm sm:text-base font-bold text-slate-800 bg-white transition"
+                style="border-color: var(--primary-border);" />
+            </div>
+          </div>
+
+          <!-- Hızlı Sınıf Seçme Butonları -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-extrabold text-slate-500 mr-1">Hızlı Sınıf:</span>
+            <button type="button" onclick="setQuickClass('5-A')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-rose-400 text-slate-700 transition cursor-pointer">5-A</button>
+            <button type="button" onclick="setQuickClass('5-B')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-rose-400 text-slate-700 transition cursor-pointer">5-B</button>
+            <button type="button" onclick="setQuickClass('6-A')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-rose-400 text-slate-700 transition cursor-pointer">6-A</button>
+            <button type="button" onclick="setQuickClass('6-B')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-rose-400 text-slate-700 transition cursor-pointer">6-B</button>
+            <button type="button" onclick="setQuickClass('7-A')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-rose-400 text-slate-700 transition cursor-pointer">7-A</button>
+            <button type="button" onclick="setQuickClass('8-A')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-rose-400 text-slate-700 transition cursor-pointer">8-A</button>
+          </div>
+          <p id="nameWarningMsg" class="hidden text-xs font-extrabold text-rose-600 mt-2">
+            ⚠️ Lütfen oyuna başlamadan önce Ad Soyad bilginizi giriniz!
+          </p>
+        </div>
+
+        <!-- Oyun Modu Seçim Kartları -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-left">
+          <!-- Mod 1 -->
+          <div class="border-2 rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition hover:shadow-lg bg-white" style="border-color: var(--primary-border);">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-3xl sm:text-4xl">⏱️</span>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold" style="background: var(--primary-light); color: var(--primary);">60 Saniye • Hızlı Yarış</span>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-black text-slate-800 mb-2">Mod 1: Zamana Karşı Bilgi Yarışması</h3>
+              <ul class="text-sm text-slate-600 space-y-1.5 mb-5 font-semibold">
+                <li>• 60 saniyede en yüksek puanı topla</li>
+                <li>• 4 şıklı sorular, seri (combo) bonusları</li>
+                <li>• Puan kaybettirmeyen <strong>3 Pas Geç</strong> hakkı</li>
+              </ul>
+            </div>
+            <button onclick="startQuizMode()" class="theme-btn-primary w-full py-3.5 px-5 rounded-xl font-extrabold text-base sm:text-lg cursor-pointer">
+              🚀 Bilgi Yarışmasını Başlat
+            </button>
+          </div>
+
+          <!-- Mod 2 -->
+          <div class="border-2 rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition hover:shadow-lg bg-white" style="border-color: var(--primary-border);">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-3xl sm:text-4xl">🧩</span>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">Süre Sınırsız • 3 Tur</span>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-black text-slate-800 mb-2">Mod 2: Kart Eşleştirme Oyunu</h3>
+              <ul class="text-sm text-slate-600 space-y-1.5 mb-5 font-semibold">
+                <li>• Sol taraftaki simgelerle sağdaki görevleri eşleştir</li>
+                <li>• Her turda 6 çift, toplam 18 Word komutu</li>
+                <li>• Süre stresi olmadan öğrenme ve pekiştirme</li>
+              </ul>
+            </div>
+            <button onclick="startMatchMode()" class="theme-btn-primary w-full py-3.5 px-5 rounded-xl font-extrabold text-base sm:text-lg cursor-pointer">
+              🎯 Kart Eşleştirmeyi Başlat
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MOD 1: ZAMANA KARŞI BİLGİ YARIŞMASI EKRANI -->
+    <section id="quizScreen" class="hidden animate-pop max-w-4xl mx-auto w-full">
+      <!-- Üst Bilgi Paneli -->
+      <div class="game-card p-3.5 sm:p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <span class="px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm" style="background: var(--primary-light); color: var(--primary);">
+            👤 <span id="quizPlayerDisplay">Oyuncu</span>
+          </span>
+          <span id="comboBadge" class="hidden px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm bg-amber-100 text-amber-800 border border-amber-300">
+            🔥 <span id="comboCount">2</span>x Seri!
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-4">
+          <!-- Puan -->
+          <div class="px-3.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 font-extrabold text-sm sm:text-base text-slate-800">
+            🏆 Puan: <span id="quizScore" style="color: var(--primary);">0</span>
+          </div>
+          <!-- Süre -->
+          <div id="timerBox" class="px-3.5 py-1.5 rounded-xl border-2 font-black text-base sm:text-lg flex items-center gap-1.5 transition" style="background: var(--primary-light); border-color: var(--primary-border); color: var(--primary);">
+            ⏱️ <span id="quizTimer">60</span> sn
+          </div>
+        </div>
+      </div>
+
+      <!-- Soru Kartı -->
+      <div class="game-card p-5 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider px-3 py-1 rounded-lg bg-slate-100 text-slate-600">
+            Soru <span id="quizQuestionNum">1</span>
+          </span>
+          <button id="passBtn" onclick="passQuestion()" class="px-3.5 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            ⏭️ Pas Geç (<span id="passLeftCount">3</span> Hak)
+          </button>
+        </div>
+
+        <!-- Görsel ve Soru Metni -->
+        <div class="flex flex-col md:flex-row items-center gap-5 sm:gap-7 mb-6">
+          <div id="quizSvgContainer" class="svg-showcase w-full md:w-64 h-36 sm:h-40 p-3 shrink-0">
+            <!-- SVG buraya yerleşir -->
+          </div>
+          <div class="flex-1 text-center md:text-left">
+            <span id="quizCategoryTag" class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-md mb-2" style="background: var(--primary-light); color: var(--primary);">
+              Şerit Komutu
+            </span>
+            <h3 id="quizPrompt" class="text-lg sm:text-2xl font-extrabold text-slate-800 leading-snug">
+              Soru metni yükleniyor...
+            </h3>
+          </div>
+        </div>
+
+        <!-- 4 Seçenek -->
+        <div id="quizOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <!-- Seçenek butonları JS ile oluşturulur -->
+        </div>
+
+        <!-- Geri Bildirim Alanı -->
+        <div id="quizFeedback" class="hidden mt-5 p-4 rounded-xl border-2 font-bold text-sm sm:text-base flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div id="quizFeedbackText"></div>
+          <button id="nextQuestionBtn" onclick="loadNextQuizQuestion()" class="theme-btn-primary px-5 py-2.5 rounded-xl font-extrabold text-sm shrink-0 cursor-pointer">
+            Sonraki Soru ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MOD 2: KART EŞLEŞTİRME OYUNU EKRANI -->
+    <section id="matchScreen" class="hidden animate-pop max-w-6xl mx-auto w-full">
+      <!-- Üst Bilgi Paneli -->
+      <div class="game-card p-3.5 sm:p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <span class="px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm" style="background: var(--primary-light); color: var(--primary);">
+            👤 <span id="matchPlayerDisplay">Oyuncu</span>
+          </span>
+          <span class="px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm bg-indigo-100 text-indigo-800">
+            🔄 Tur: <span id="matchRound">1</span> / 3
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span class="text-xs sm:text-sm font-bold text-slate-600 hidden md:inline">
+            💡 Önce soldan bir simgeye, sonra sağdan görevine dokun!
+          </span>
+          <div class="px-3.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 font-extrabold text-sm sm:text-base text-slate-800">
+            🏆 Puan: <span id="matchScore" style="color: var(--primary);">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Eşleştirme Alanı -->
+      <div class="game-card p-4 sm:p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
+          <!-- Sol Sütun: Simge Kartları -->
+          <div class="lg:col-span-5 flex flex-col gap-2.5">
+            <h3 class="text-sm font-black uppercase tracking-wider text-slate-500 px-1">1. Word Komut Simgeleri</h3>
+            <div id="matchLeftCol" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2.5">
+              <!-- Sol kartlar JS ile gelir -->
+            </div>
+          </div>
+
+          <!-- Orta Ayraç -->
+          <div class="hidden lg:flex lg:col-span-1 items-center justify-center">
+            <div class="w-1 h-full bg-slate-200 rounded-full"></div>
+          </div>
+
+          <!-- Sağ Sütun: Görev Açıklamaları -->
+          <div class="lg:col-span-6 flex flex-col gap-2.5">
+            <h3 class="text-sm font-black uppercase tracking-wider text-slate-500 px-1">2. Görev Açıklamaları</h3>
+            <div id="matchRightCol" class="flex flex-col gap-2.5">
+              <!-- Sağ kartlar JS ile gelir -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. OYUN SONU EKRANI -->
+    <section id="endScreen" class="hidden animate-pop max-w-3xl mx-auto w-full">
+      <div class="game-card p-6 sm:p-9 text-center">
+        <div id="endBadgeIcon" class="text-6xl sm:text-7xl mb-3">🏆</div>
+        <p id="endSubtitle" class="text-slate-600 font-semibold text-sm sm:text-base mb-4">
+          Oyun tamamlandı. İşte performans özetin:
+        </p>
+
+        <!-- Kayıt Durum Bildirimi -->
+        <div id="saveStatusBanner" class="mb-6 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">
+          <span>💾</span>
+          <span id="saveStatusText">Sonucun kaydedildi!</span>
+        </div>
+
+        <!-- İstatistik Kutuları -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-7">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200">
+            <div class="text-xs font-extrabold text-slate-500 uppercase">Toplam Puan</div>
+            <div id="endTotalScore" class="text-2xl sm:text-3xl font-black mt-1" style="color: var(--primary);">0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-200">
+            <div class="text-xs font-extrabold text-emerald-700 uppercase">Doğru</div>
+            <div id="endCorrectCount" class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1">0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-200">
+            <div class="text-xs font-extrabold text-rose-700 uppercase">Yanlış</div>
+            <div id="endWrongCount" class="text-2xl sm:text-3xl font-black text-rose-600 mt-1">0</div>
+          </div>
+          <div id="endExtraBox" class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-200">
+            <div id="endExtraLabel" class="text-xs font-extrabold text-amber-700 uppercase">Kalan Pas</div>
+            <div id="endExtraValue" class="text-2xl sm:text-3xl font-black text-amber-600 mt-1">3</div>
+          </div>
+        </div>
+
+        <!-- Hatalı Sorular Özeti -->
+        <div id="mistakesContainer" class="hidden text-left mb-7">
+          <h3 class="text-base sm:text-lg font-black text-slate-800 mb-3 flex items-center gap-2">
+            <span>📌</span> Tekrar Edilmesi Gereken Komutlar (<span id="mistakeCountBadge">0</span>)
+          </h3>
+          <div id="mistakesList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+            <!-- Hatalar buraya listelenir -->
+          </div>
+        </div>
+
+        <!-- Aksiyon Butonları -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button onclick="replayCurrentMode()" class="theme-btn-primary w-full sm:w-auto px-7 py-3.5 rounded-xl font-extrabold text-base sm:text-lg cursor-pointer">
+            🔄 Tekrar Oyna
+          </button>
+          <button onclick="returnToMenu()" class="theme-btn-secondary w-full sm:w-auto px-7 py-3.5 rounded-xl font-extrabold text-base sm:text-lg cursor-pointer">
+            🏠 Ana Menüye Dön
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ÖĞRETMEN PANELİ MODALI -->
+  <div id="teacherModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl border-2 border-slate-200 shadow-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-pop">
+      <!-- Modal Başlık -->
+      <div class="px-5 py-4 bg-slate-800 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📊</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-black leading-tight">Öğretmen Sonuç ve Yönetim Paneli</h3>
+            <p class="text-xs text-slate-300 font-semibold">Girilen isimler, puanlar, bulut senkronizasyonu ve Excel aktarımı</p>
+          </div>
+        </div>
+        <button onclick="closeTeacherModal()" class="w-9 h-9 rounded-xl bg-slate-700 hover:bg-rose-600 text-white font-black text-lg flex items-center justify-center transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Şifre Giriş Ekranı -->
+      <div id="teacherLoginBox" class="p-6 sm:p-10 text-center max-w-md mx-auto my-auto">
+        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-800 text-3xl flex items-center justify-center mx-auto mb-4 border-2 border-slate-200">
+          🔐
+        </div>
+        <h4 class="text-xl font-black text-slate-800 mb-1">Öğretmen Girişi</h4>
+        <p class="text-xs sm:text-sm text-slate-500 font-semibold mb-4">
+          Öğrenci sonuçlarını görüntülemek için şifreyi girin.<br>
+          <span class="text-slate-400">(Varsayılan şifre: <strong>1234</strong>)</span>
+        </p>
+        <input id="teacherPinInput" type="password" maxlength="20" placeholder="Şifre..." onkeydown="if(event.key==='Enter') verifyTeacherPin()"
+          class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 text-center text-lg font-black tracking-widest mb-3 focus:outline-none focus:border-slate-800" />
+        <p id="teacherPinError" class="hidden text-xs font-extrabold text-rose-600 mb-3">❌ Hatalı şifre! Tekrar deneyin.</p>
+        <button onclick="verifyTeacherPin()" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-sm sm:text-base transition cursor-pointer">
+          🔓 Panele Giriş Yap
+        </button>
+      </div>
+
+      <!-- Panel İçeriği (Giriş Yapılınca Açılır) -->
+      <div id="teacherDashboardBox" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+        <!-- Üst Özet Kartları -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-extrabold text-slate-500">Toplam Katılım</div>
+            <div id="statTotalPlays" class="text-2xl font-black text-slate-800 mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <div class="text-xs font-extrabold text-emerald-700">Ortalama Puan</div>
+            <div id="statAvgScore" class="text-2xl font-black text-emerald-700 mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+            <div class="text-xs font-extrabold text-amber-700">En Yüksek Puan</div>
+            <div id="statMaxScore" class="text-2xl font-black text-amber-700 mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200">
+            <div class="text-xs font-extrabold text-indigo-700">Kayıt Kaynağı</div>
+            <div id="statStorageSource" class="text-sm sm:text-base font-black text-indigo-700 mt-1.5">Yerel Hafıza</div>
+          </div>
+        </div>
+
+        <!-- Bulut Senkronizasyonu ve Paylaşım Linki (GitHub Pages İçin) -->
+        <details class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4">
+          <summary class="font-extrabold text-sm sm:text-base text-slate-800 cursor-pointer flex items-center justify-between">
+            <span>☁️ Uzaktan Öğrenci Sonuçlarını Toplama & Paylaşım Linki (GitHub Pages Ayarı)</span>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">Aç / Kapat</span>
+          </summary>
+          <div class="mt-4 pt-3 border-t border-slate-200 space-y-3 text-xs sm:text-sm text-slate-600">
+            <p class="font-semibold">
+              <strong>Nasıl Çalışır?</strong> GitHub Pages statik bir site olduğu için öğrenciler kendi telefon/bilgisayarından girdiğinde sonuçların <strong>sizin ekranınıza</strong> düşmesi için ücretsiz bir <strong>Firebase Realtime Database</strong> URL'si (<code>https://proje-adi.firebaseio.com</code>) veya <strong>Google Apps Script Web App</strong> URL'si bağlayabilirsiniz:
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="cloudEndpointInput" type="url" placeholder="https://ornek-proje-default-rtdb.firebaseio.com"
+                class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-bold text-slate-800 bg-white focus:outline-none focus:border-slate-800" />
+              <button onclick="saveCloudEndpoint()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold transition cursor-pointer shrink-0">
+                💾 Bağlantıyı Kaydet
+              </button>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 bg-white p-3 rounded-xl border border-slate-200">
+              <div class="truncate">
+                <span class="font-extrabold text-slate-700">🔗 Öğrenci Paylaşım Linki:</span>
+                <span id="shareLinkPreview" class="text-slate-500 font-mono text-xs ml-1">Henüz oluşturulmadı</span>
+              </div>
+              <button onclick="copyStudentShareLink()" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs transition cursor-pointer shrink-0">
+                📋 Öğrenci Linkini Kopyala
+              </button>
+            </div>
+            <p id="cloudConfigFeedback" class="hidden font-extrabold text-emerald-700"></p>
+          </div>
+        </details>
+
+        <!-- Filtreleme ve Dışa Aktarma Araç Çubuğu -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <input id="filterSearchInput" type="text" oninput="renderTeacherTable()" placeholder="🔍 İsim veya sınıf ara..."
+              class="px-3.5 py-2 rounded-xl border-2 border-slate-300 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:border-slate-800 w-full sm:w-56" />
+            <select id="filterModeSelect" onchange="renderTeacherTable()" class="px-3 py-2 rounded-xl border-2 border-slate-300 text-xs sm:text-sm font-bold text-slate-800 bg-white">
+              <option value="ALL">Tüm Modlar</option>
+              <option value="Bilgi Yarışması">60 Sn Bilgi Yarışması</option>
+              <option value="Kart Eşleştirme">Kart Eşleştirme</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="refreshTeacherResults()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-extrabold text-xs sm:text-sm transition cursor-pointer">
+              🔄 Yenile
+            </button>
+            <button onclick="exportResultsCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm transition cursor-pointer">
+              📥 Excel (CSV) İndir
+            </button>
+            <button onclick="clearAllResults()" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 font-extrabold text-xs sm:text-sm transition cursor-pointer">
+              🗑️ Temizle
+            </button>
+          </div>
+        </div>
+
+        <!-- Sonuç Tablosu -->
+        <div class="border-2 border-slate-200 rounded-2xl overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b-2 border-slate-200 font-extrabold">
+                <th class="py-3 px-3.5">#</th>
+                <th class="py-3 px-3.5">Adı Soyadı</th>
+                <th class="py-3 px-3.5">Sınıf / No</th>
+                <th class="py-3 px-3.5">Oyun Modu</th>
+                <th class="py-3 px-3.5">Puan</th>
+                <th class="py-3 px-3.5">Doğru / Yanlış</th>
+                <th class="py-3 px-3.5">Tarih / Saat</th>
+              </tr>
+            </thead>
+            <tbody id="teacherResultsBody" class="divide-y divide-slate-200 font-semibold text-slate-700">
+              <!-- Kayıtlar buraya gelir -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ============================================================================
+// 1. WEB AUDIO API İLE SES EFEKTLERİ (Harici dosya gerektirmez)
+// ============================================================================
+let soundEnabled = true;
+let audioCtx = null;
+
+function initAudio() {
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (AudioContext) audioCtx = new AudioContext();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function playSound(type) {
+  if (!soundEnabled) return;
+  try {
+    initAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+
+    if (type === 'correct') {
+      // Neşeli yükselen akor
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.06);
+        gain.gain.setValueAtTime(0.16, now + i * 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.06);
+        osc.stop(now + i * 0.06 + 0.26);
+      });
+    } else if (type === 'wrong') {
+      // Düşük tonlu uyarı sesi
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.linearRampToValueAtTime(135, now + 0.28);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.31);
+    } else if (type === 'click') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(600, now);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.08);
+    } else if (type === 'tick') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, now);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    } else if (type === 'finish') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.1);
+        gain.gain.setValueAtTime(0.18, now + i * 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.4);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.1);
+        osc.stop(now + i * 0.1 + 0.42);
+      });
+    }
+  } catch (e) {
+    // Ses bağlamı engellenirse sessiz devam et
+  }
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+  document.getElementById('soundLabel').textContent = soundEnabled ? 'Ses Açık' : 'Ses Kapalı';
+  if (soundEnabled) playSound('click');
+}
+
+// ============================================================================
+// 2. TEMA YÖNETİMİ (Pembe Tema [Varsayılan] <-> Word Mavisi Tema)
+// ============================================================================
+let isBlueTheme = false;
+
+function toggleTheme() {
+  isBlueTheme = !isBlueTheme;
+  document.body.classList.toggle('theme-blue', isBlueTheme);
+  document.getElementById('themeIcon').textContent = isBlueTheme ? '📘' : '🌸';
+  document.getElementById('themeLabel').textContent = isBlueTheme ? 'Word Mavisi' : 'Pembe Tema';
+  playSound('click');
+}
+
+// ============================================================================
+// 3. 18 MICROSOFT WORD KOMUTU VE ÖZEL YÜKSEK ÇÖZÜNÜRLÜKLÜ SVG ÇİZİMLERİ
+// ============================================================================
+const WORD_COMMANDS = [
+  {
+    id: 1,
+    name: "Yazı Tipi ve Yazı Boyutu",
+    tab: "Giriş Sekmesi • Yazı Tipi",
+    shortDesc: "Seçili metnin yazı karakterini ve punto büyüklüğünü değiştirir.",
+    questionPrompt: "Görseldeki açılır kutular ne işe yarar?",
+    svg: `<svg viewBox="0 0 240 84" class="w-full h-full max-h-28">
+      <rect x="6" y="14" width="156" height="56" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5"/>
+      <text x="18" y="49" font-family="Calibri, sans-serif" font-size="21" font-weight="600" fill="#1e293b">Calibri (Gövde)</text>
+      <path d="M140 38 L147 46 L154 38" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="170" y="14" width="64" height="56" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5"/>
+      <text x="182" y="49" font-family="Calibri, sans-serif" font-size="22" font-weight="700" fill="#1e293b">12</text>
+      <path d="M214 38 L221 46 L228 38" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id: 2,
+    name: "Şerit Sekmeleri (Menü Çubuğu)",
+    tab: "Üst Şerit",
+    shortDesc: "Word komut grupları arasında geçiş yapmayı sağlar.",
+    questionPrompt: "Word komut grupları arasında geçiş yapmayı sağlayan bu bölümün adı nedir?",
+    svg: `<svg viewBox="0 0 280 76" class="w-full h-full max-h-28">
+      <rect x="4" y="12" width="272" height="52" rx="8" fill="#2b579a"/>
+      <text x="16" y="44" font-family="Segoe UI, sans-serif" font-size="14" fill="#e2e8f0" font-weight="600">Dosya</text>
+      <rect x="62" y="18" width="48" height="46" rx="5" fill="#f8fafc"/>
+      <text x="72" y="44" font-family="Segoe UI, sans-serif" font-size="14" fill="#2b579a" font-weight="800">Giriş</text>
+      <text x="120" y="44" font-family="Segoe UI, sans-serif" font-size="14" fill="#e2e8f0" font-weight="600">Ekle</text>
+      <text x="158" y="44" font-family="Segoe UI, sans-serif" font-size="14" fill="#e2e8f0" font-weight="600">Tasarım</text>
+      <text x="220" y="44" font-family="Segoe UI, sans-serif" font-size="14" fill="#e2e8f0" font-weight="600">Düzen</text>
+    </svg>`
+  },
+  {
+    id: 3,
+    name: "Madde İşaretleri ve Numaralandırma",
+    tab: "Giriş Sekmesi • Paragraf",
+    shortDesc: "Sırasız madde işaretli veya sıralı numaralı liste oluşturur.",
+    questionPrompt: "Paragraf grubunda bulunan bu iki komut düğmesinin görevi nedir?",
+    svg: `<svg viewBox="0 0 200 90" class="w-full h-full max-h-28">
+      <rect x="10" y="10" width="82" height="70" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <circle cx="28" cy="28" r="4" fill="#2b579a"/><line x1="39" y1="28" x2="76" y2="28" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="28" cy="45" r="4" fill="#2b579a"/><line x1="39" y1="45" x2="76" y2="45" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="28" cy="62" r="4" fill="#2b579a"/><line x1="39" y1="62" x2="76" y2="62" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+
+      <rect x="108" y="10" width="82" height="70" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="120" y="32" font-family="sans-serif" font-size="13" font-weight="800" fill="#2b579a">1</text>
+      <line x1="136" y1="28" x2="174" y2="28" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+      <text x="120" y="49" font-family="sans-serif" font-size="13" font-weight="800" fill="#2b579a">2</text>
+      <line x1="136" y1="45" x2="174" y2="45" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+      <text x="120" y="66" font-family="sans-serif" font-size="13" font-weight="800" fill="#2b579a">3</text>
+      <line x1="136" y1="62" x2="174" y2="62" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id: 4,
+    name: "Yazı Tipi Rengi",
+    tab: "Giriş Sekmesi • Yazı Tipi",
+    shortDesc: "Seçili metnin harf rengini değiştirir.",
+    questionPrompt: "Altında kırmızı şerit bulunan 'A' simgesi seçili metinde hangi değişikliği yapar?",
+    svg: `<svg viewBox="0 0 120 100" class="w-full h-full max-h-28">
+      <rect x="14" y="10" width="92" height="80" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="34" y="62" font-family="Segoe UI, sans-serif" font-size="48" font-weight="800" fill="#334155">A</text>
+      <rect x="28" y="70" width="46" height="10" rx="2" fill="#dc2626"/>
+      <path d="M84 48 L91 56 L98 48" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id: 5,
+    name: "Kalın, İtalik ve Altı Çizili",
+    tab: "Giriş Sekmesi • Yazı Tipi",
+    shortDesc: "Metni kalın yapar, sağa eğik yazar ve altını çizer.",
+    questionPrompt: "Soldan sağa sıralanan bu üç simge seçili metne sırasıyla hangi biçimleri uygular?",
+    svg: `<svg viewBox="0 0 210 86" class="w-full h-full max-h-28">
+      <rect x="10" y="12" width="56" height="62" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="26" y="56" font-family="Segoe UI, sans-serif" font-size="36" font-weight="900" fill="#1e293b">K</text>
+      <rect x="77" y="12" width="56" height="62" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="95" y="56" font-family="Georgia, serif" font-size="36" font-style="italic" font-weight="700" fill="#1e293b">T</text>
+      <rect x="144" y="12" width="56" height="62" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="159" y="54" font-family="Segoe UI, sans-serif" font-size="34" font-weight="700" fill="#1e293b">A</text>
+      <line x1="157" y1="62" x2="187" y2="62" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id: 6,
+    name: "Yazı Boyutu, Büyüt ve Küçült",
+    tab: "Giriş Sekmesi • Yazı Tipi",
+    shortDesc: "Yazı boyutunu seçerek veya tek tıkla büyütüp küçültür.",
+    questionPrompt: "Boyut kutusu ve yanındaki yukarı/aşağı üçgenli 'A' simgeleri ne amaçla kullanılır?",
+    svg: `<svg viewBox="0 0 210 86" class="w-full h-full max-h-28">
+      <rect x="8" y="14" width="68" height="58" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5"/>
+      <text x="18" y="51" font-family="sans-serif" font-size="24" font-weight="700" fill="#1e293b">12</text>
+      <path d="M54 40 L61 48 L68 40" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="84" y="14" width="56" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="96" y="57" font-family="sans-serif" font-size="34" font-weight="700" fill="#1e293b">A</text>
+      <polygon points="124,22 132,32 116,32" fill="#2b579a"/>
+      <rect x="146" y="14" width="56" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="160" y="57" font-family="sans-serif" font-size="27" font-weight="700" fill="#1e293b">A</text>
+      <polygon points="186,33 194,23 178,23" fill="#2b579a"/>
+    </svg>`
+  },
+  {
+    id: 7,
+    name: "Tüm Biçimlendirmeyi Temizle",
+    tab: "Giriş Sekmesi • Yazı Tipi",
+    shortDesc: "Seçili metindeki tüm biçimlendirmeleri kaldırıp düz metne döndürür.",
+    questionPrompt: "Üzerinde pembe silgi bulunan 'A' simgesine tıklandığında ne gerçekleşir?",
+    svg: `<svg viewBox="0 0 120 100" class="w-full h-full max-h-28">
+      <rect x="14" y="10" width="92" height="80" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="26" y="58" font-family="Segoe UI, sans-serif" font-size="42" font-weight="700" fill="#334155">A</text>
+      <g transform="translate(64, 48) rotate(-35)">
+        <rect x="0" y="0" width="32" height="18" rx="4" fill="#f472b6" stroke="#be185d" stroke-width="2"/>
+        <rect x="0" y="0" width="11" height="18" rx="2" fill="#fbcfe8"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: 8,
+    name: "Büyük/Küçük Harf Değiştir",
+    tab: "Giriş Sekmesi • Yazı Tipi",
+    shortDesc: "Metni büyük harf, küçük harf veya baş harfi büyük biçime çevirir.",
+    questionPrompt: "Görseldeki 'Aa' komut düğmesinin görevi aşağıdakilerden hangisidir?",
+    svg: `<svg viewBox="0 0 130 96" class="w-full h-full max-h-28">
+      <rect x="12" y="10" width="106" height="76" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="26" y="62" font-family="Segoe UI, sans-serif" font-size="42" font-weight="700" fill="#1e293b">Aa</text>
+      <path d="M88 45 L96 54 L104 45" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id: 9,
+    name: "Paragraf Hizalama",
+    tab: "Giriş Sekmesi • Paragraf",
+    shortDesc: "Paragrafı sola, ortaya, sağa hizalar veya iki yana yaslar.",
+    questionPrompt: "Paragraf grubunda yan yana bulunan bu simgeler ne işe yarar?",
+    svg: `<svg viewBox="0 0 210 86" class="w-full h-full max-h-28">
+      <rect x="10" y="12" width="56" height="62" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+      <line x1="18" y1="26" x2="56" y2="26" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="18" y1="38" x2="44" y2="38" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="18" y1="50" x2="56" y2="50" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="18" y1="62" x2="40" y2="62" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+
+      <rect x="77" y="12" width="56" height="62" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <line x1="86" y1="26" x2="124" y2="26" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="92" y1="38" x2="118" y2="38" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="86" y1="50" x2="124" y2="50" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="94" y1="62" x2="116" y2="62" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+
+      <rect x="144" y="12" width="56" height="62" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <line x1="154" y1="26" x2="192" y2="26" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="166" y1="38" x2="192" y2="38" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="154" y1="50" x2="192" y2="50" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="170" y1="62" x2="192" y2="62" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id: 10,
+    name: "Tablo Ekle",
+    tab: "Ekle Sekmesi • Tablolar",
+    shortDesc: "Belgeye satır ve sütunlardan oluşan yeni bir tablo ekler.",
+    questionPrompt: "Ekle sekmesinde bulunan bu ızgara simgesi ne işe yarar?",
+    svg: `<svg viewBox="0 0 120 100" class="w-full h-full max-h-28">
+      <rect x="18" y="12" width="84" height="76" rx="8" fill="#ffffff" stroke="#475569" stroke-width="3"/>
+      <rect x="18" y="12" width="84" height="18" rx="4" fill="#2b579a"/>
+      <line x1="46" y1="12" x2="46" y2="88" stroke="#475569" stroke-width="2.5"/>
+      <line x1="74" y1="12" x2="74" y2="88" stroke="#475569" stroke-width="2.5"/>
+      <line x1="18" y1="49" x2="102" y2="49" stroke="#475569" stroke-width="2.5"/>
+      <line x1="18" y1="68" x2="102" y2="68" stroke="#475569" stroke-width="2.5"/>
+    </svg>`
+  },
+  {
+    id: 11,
+    name: "Boş Sayfa",
+    tab: "Ekle Sekmesi • Sayfalar",
+    shortDesc: "İmlecin bulunduğu yere yeni bir boş sayfa ekler.",
+    questionPrompt: "Ekle sekmesi Sayfalar grubundaki bu beyaz sayfa simgesinin görevi nedir?",
+    svg: `<svg viewBox="0 0 120 100" class="w-full h-full max-h-28">
+      <path d="M32 12 H72 L90 30 V88 H32 Z" fill="#ffffff" stroke="#334155" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M72 12 V30 H90" fill="#e2e8f0" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+    </svg>`
+  },
+  {
+    id: 12,
+    name: "Kapak Sayfası",
+    tab: "Ekle Sekmesi • Sayfalar",
+    shortDesc: "Belgenin en başına hazır bir kapak sayfası ekler.",
+    questionPrompt: "Belgenin en başına başlık, yazar ve tarih alanları içeren hazır giriş sayfası ekleyen bu komut nedir?",
+    svg: `<svg viewBox="0 0 120 100" class="w-full h-full max-h-28">
+      <path d="M30 12 H72 L90 30 V88 H30 Z" fill="#2b579a" stroke="#1e3a8a" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M72 12 V30 H90" fill="#93c5fd" stroke="#1e3a8a" stroke-width="2.5" stroke-linejoin="round"/>
+      <line x1="42" y1="48" x2="78" y2="48" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+      <line x1="46" y1="60" x2="74" y2="60" stroke="#bfdbfe" stroke-width="3" stroke-linecap="round"/>
+      <rect x="44" y="70" width="32" height="6" rx="2" fill="#ffffff"/>
+    </svg>`
+  },
+  {
+    id: 13,
+    name: "Filigran",
+    tab: "Tasarım Sekmesi • Sayfa Arka Planı",
+    shortDesc: "Sayfa arka planına soluk yazı veya logo (ör. TASLAK) ekler.",
+    questionPrompt: "Sayfanın arkasında soluk bir 'A' harfiyle gösterilen bu komutun adı ve görevi nedir?",
+    svg: `<svg viewBox="0 0 120 100" class="w-full h-full max-h-28">
+      <path d="M30 12 H72 L90 30 V88 H30 Z" fill="#ffffff" stroke="#475569" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M72 12 V30 H90" fill="#e2e8f0" stroke="#475569" stroke-width="2.5"/>
+      <text x="41" y="69" font-family="sans-serif" font-size="38" font-weight="900" fill="#93c5fd" transform="rotate(-18 60 55)">A</text>
+      <line x1="38" y1="42" x2="80" y2="42" stroke="#cbd5e1" stroke-width="2.5"/>
+      <line x1="38" y1="74" x2="80" y2="74" stroke="#cbd5e1" stroke-width="2.5"/>
+    </svg>`
+  },
+  {
+    id: 14,
+    name: "Sayfa Rengi",
+    tab: "Tasarım Sekmesi • Sayfa Arka Planı",
+    shortDesc: "Belgedeki sayfaların arka plan rengini değiştirir.",
+    questionPrompt: "Sayfa üzerine boya döken kova simgesi ne işe yarar?",
+    svg: `<svg viewBox="0 0 120 100" class="w-full h-full max-h-28">
+      <path d="M38 14 H76 L92 30 V88 H38 Z" fill="#fef08a" stroke="#475569" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M76 14 V30 H92" fill="#fde047" stroke="#475569" stroke-width="2.5"/>
+      <g transform="translate(20, 34) rotate(-35)">
+        <rect x="0" y="0" width="24" height="26" rx="3" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+        <path d="M4 0 Q12 -10 20 0" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+      </g>
+      <path d="M43 44 Q52 50 50 66" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id: 15,
+    name: "Sayfa Yönlendirme",
+    tab: "Düzen Sekmesi • Sayfa Yapısı",
+    shortDesc: "Sayfayı dikey veya yatay konuma getirir.",
+    questionPrompt: "Düzen sekmesinde bulunan 'Yönlendirme' komutu ne işe yarar?",
+    svg: `<svg viewBox="0 0 130 100" class="w-full h-full max-h-28">
+      <rect x="24" y="12" width="38" height="52" rx="4" fill="#ffffff" stroke="#475569" stroke-width="2.8"/>
+      <rect x="46" y="42" width="54" height="38" rx="4" fill="#eff6ff" stroke="#2b579a" stroke-width="3"/>
+      <path d="M72 16 Q92 16 92 34" fill="none" stroke="#2b579a" stroke-width="3.5" stroke-linecap="round"/>
+      <polygon points="92,38 85,29 99,29" fill="#2b579a"/>
+    </svg>`
+  },
+  {
+    id: 16,
+    name: "Dipnot Ekle",
+    tab: "Başvurular Sekmesi • Dipnotlar",
+    shortDesc: "Sayfanın en altına kaynak veya açıklama notu ekler.",
+    questionPrompt: "Başvurular sekmesinde yer alan 'AB¹' simgesinin görevi nedir?",
+    svg: `<svg viewBox="0 0 130 96" class="w-full h-full max-h-28">
+      <rect x="14" y="10" width="102" height="76" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="26" y="66" font-family="Segoe UI, sans-serif" font-size="38" font-weight="800" fill="#334155">AB</text>
+      <text x="82" y="42" font-family="Segoe UI, sans-serif" font-size="24" font-weight="900" fill="#dc2626">1</text>
+    </svg>`
+  },
+  {
+    id: 17,
+    name: "Tablo Hücre Hizalama",
+    tab: "Tablo Düzeni Sekmesi • Hizalama",
+    shortDesc: "Tablo hücresi içindeki metnin dikey ve yatay konumunu ayarlar.",
+    questionPrompt: "Tablo Düzeni sekmesindeki 9 konumlu bu hizalama ızgarası ne işe yarar?",
+    svg: `<svg viewBox="0 0 130 100" class="w-full h-full max-h-28">
+      <rect x="16" y="8" width="98" height="84" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <!-- 3x3 Izgara -->
+      <rect x="26" y="16" width="22" height="18" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+      <line x1="29" y1="20" x2="42" y2="20" stroke="#2b579a" stroke-width="2"/>
+      <rect x="54" y="16" width="22" height="18" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+      <line x1="58" y1="20" x2="72" y2="20" stroke="#2b579a" stroke-width="2"/>
+      <rect x="82" y="16" width="22" height="18" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+      <line x1="88" y1="20" x2="101" y2="20" stroke="#2b579a" stroke-width="2"/>
+
+      <rect x="26" y="41" width="22" height="18" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+      <line x1="29" y1="50" x2="42" y2="50" stroke="#2b579a" stroke-width="2"/>
+      <!-- Ortada Seçili -->
+      <rect x="52" y="39" width="26" height="22" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+      <line x1="58" y1="50" x2="72" y2="50" stroke="#1d4ed8" stroke-width="2.5"/>
+      <rect x="82" y="41" width="22" height="18" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+      <line x1="88" y1="50" x2="101" y2="50" stroke="#2b579a" stroke-width="2"/>
+
+      <rect x="26" y="66" width="22" height="18" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+      <line x1="29" y1="79" x2="42" y2="79" stroke="#2b579a" stroke-width="2"/>
+      <rect x="54" y="66" width="22" height="18" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+      <line x1="58" y1="79" x2="72" y2="79" stroke="#2b579a" stroke-width="2"/>
+      <rect x="82" y="66" width="22" height="18" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+      <line x1="88" y1="79" x2="101" y2="79" stroke="#2b579a" stroke-width="2"/>
+    </svg>`
+  },
+  {
+    id: 18,
+    name: "Tablo Ekle İletişim Penceresi",
+    tab: "Ekle Sekmesi • Tablo Ekle",
+    shortDesc: "Tablonun satır-sütun sayısını ve otomatik sığdırma ayarını belirler.",
+    questionPrompt: "Görseldeki Tablo Ekle penceresi hangi ayarları belirlemek için kullanılır?",
+    svg: `<svg viewBox="0 0 230 105" class="w-full h-full max-h-28">
+      <rect x="8" y="6" width="214" height="93" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+      <rect x="8" y="6" width="214" height="20" rx="6" fill="#2b579a"/>
+      <text x="16" y="20" font-family="sans-serif" font-size="11" font-weight="700" fill="#ffffff">Tablo Ekle</text>
+      <text x="18" y="44" font-family="sans-serif" font-size="11" font-weight="700" fill="#334155">Sütun sayısı:</text>
+      <rect x="135" y="31" width="68" height="18" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="144" y="44" font-family="sans-serif" font-size="12" font-weight="800" fill="#1e293b">5</text>
+      <text x="18" y="68" font-family="sans-serif" font-size="11" font-weight="700" fill="#334155">Satır sayısı:</text>
+      <rect x="135" y="55" width="68" height="18" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="144" y="68" font-family="sans-serif" font-size="12" font-weight="800" fill="#1e293b">2</text>
+      <circle cx="24" cy="85" r="5" fill="#2b579a"/>
+      <text x="34" y="89" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">Sabit sütun genişliği: Otomatik</text>
+    </svg>`
+  }
+];
+
+// ============================================================================
+// 4. GENEL OYUN DURUMU VE YARDIMCI FONKSİYONLAR
+// ============================================================================
+let currentMode = null; // 'quiz' | 'match'
+let playerName = 'Oyuncu';
+
+function getPlayerName() {
+  const raw = document.getElementById('playerNameInput').value.trim();
+  return raw.length > 0 ? raw : 'Oyuncu';
+}
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function showScreen(screenId) {
+  ['startScreen', 'quizScreen', 'matchScreen', 'endScreen'].forEach(id => {
+    document.getElementById(id).classList.add('hidden');
+  });
+  document.getElementById(screenId).classList.remove('hidden');
+  document.getElementById('navHomeBtn').classList.toggle('hidden', screenId === 'startScreen');
+}
+
+function confirmReturnHome() {
+  if (!document.getElementById('startScreen').classList.contains('hidden')) return;
+  returnToMenu();
+}
+
+function returnToMenu() {
+  stopQuizTimer();
+  playSound('click');
+  showScreen('startScreen');
+}
+
+function replayCurrentMode() {
+  if (currentMode === 'quiz') startQuizMode();
+  else if (currentMode === 'match') startMatchMode();
+}
+
+// ============================================================================
+// 5. MOD 1: ZAMANA KARŞI BİLGİ YARIŞMASI (60 SANİYE)
+// ============================================================================
+let quizState = {
+  timer: 60,
+  intervalId: null,
+  score: 0,
+  combo: 0,
+  correct: 0,
+  wrong: 0,
+  passesLeft: 3,
+  questionIndex: 0,
+  pool: [],
+  currentQuestion: null,
+  answered: false,
+  mistakes: []
+};
+
+function startQuizMode() {
+  playSound('click');
+  currentMode = 'quiz';
+  playerName = getPlayerName();
+  document.getElementById('quizPlayerDisplay').textContent = playerName;
+
+  quizState = {
+    timer: 60,
+    intervalId: null,
+    score: 0,
+    combo: 0,
+    correct: 0,
+    wrong: 0,
+    passesLeft: 3,
+    questionIndex: 0,
+    pool: shuffleArray(WORD_COMMANDS),
+    currentQuestion: null,
+    answered: false,
+    mistakes: []
+  };
+
+  updateQuizHUD();
+  showScreen('quizScreen');
+  loadNextQuizQuestion();
+
+  stopQuizTimer();
+  quizState.intervalId = setInterval(() => {
+    quizState.timer--;
+    updateQuizTimerUI();
+    if (quizState.timer <= 10 && quizState.timer > 0) {
+      playSound('tick');
+    }
+    if (quizState.timer <= 0) {
+      stopQuizTimer();
+      finishGame();
+    }
+  }, 1000);
+}
+
+function stopQuizTimer() {
+  if (quizState.intervalId) {
+    clearInterval(quizState.intervalId);
+    quizState.intervalId = null;
+  }
+}
+
+function updateQuizTimerUI() {
+  const timerEl = document.getElementById('quizTimer');
+  const timerBox = document.getElementById('timerBox');
+  timerEl.textContent = Math.max(0, quizState.timer);
+  if (quizState.timer <= 10) {
+    timerBox.classList.add('timer-warning');
+  } else {
+    timerBox.classList.remove('timer-warning');
+  }
+}
+
+function updateQuizHUD() {
+  document.getElementById('quizScore').textContent = quizState.score;
+  document.getElementById('passLeftCount').textContent = quizState.passesLeft;
+  document.getElementById('passBtn').disabled = quizState.passesLeft <= 0 || quizState.answered;
+
+  const comboBadge = document.getElementById('comboBadge');
+  if (quizState.combo >= 2) {
+    comboBadge.classList.remove('hidden');
+    document.getElementById('comboCount').textContent = quizState.combo;
+  } else {
+    comboBadge.classList.add('hidden');
+  }
+  updateQuizTimerUI();
+}
+
+function buildQuizQuestion(cmd) {
+  // Soru tipi rastgele: %50 Görev Açıklaması sor, %50 Komut Adı sor
+  const askTask = Math.random() < 0.55;
+  const distractors = shuffleArray(WORD_COMMANDS.filter(c => c.id !== cmd.id)).slice(0, 3);
+
+  let promptText = '';
+  let correctText = '';
+  let options = [];
+
+  if (askTask) {
+    promptText = cmd.questionPrompt;
+    correctText = cmd.shortDesc;
+    options = shuffleArray([cmd.shortDesc, ...distractors.map(d => d.shortDesc)]);
+  } else {
+    promptText = `Görselde gösterilen Microsoft Word komutunun adı nedir?`;
+    correctText = cmd.name;
+    options = shuffleArray([cmd.name, ...distractors.map(d => d.name)]);
+  }
+
+  return {
+    command: cmd,
+    prompt: promptText,
+    correctAnswer: correctText,
+    options: options
+  };
+}
+
+function loadNextQuizQuestion() {
+  if (quizState.pool.length === 0) {
+    quizState.pool = shuffleArray(WORD_COMMANDS);
+  }
+  const cmd = quizState.pool.pop();
+  quizState.questionIndex++;
+  quizState.answered = false;
+  quizState.currentQuestion = buildQuizQuestion(cmd);
+
+  document.getElementById('quizQuestionNum').textContent = quizState.questionIndex;
+  document.getElementById('quizCategoryTag').textContent = cmd.tab;
+  document.getElementById('quizSvgContainer').innerHTML = cmd.svg;
+  document.getElementById('quizPrompt').textContent = quizState.currentQuestion.prompt;
+
+  const feedbackEl = document.getElementById('quizFeedback');
+  feedbackEl.classList.add('hidden');
+
+  const grid = document.getElementById('quizOptionsGrid');
+  grid.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+
+  quizState.currentQuestion.options.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn p-3.5 sm:p-4 flex items-center gap-3 cursor-pointer';
+    btn.innerHTML = `
+      <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg font-black text-sm sm:text-base flex items-center justify-center shrink-0" style="background: var(--primary-light); color: var(--primary);">
+        ${letters[idx]}
+      </span>
+      <span class="font-bold text-sm sm:text-base text-slate-800 leading-snug">${optText}</span>
+    `;
+    btn.onclick = () => handleQuizAnswer(btn, optText);
+    grid.appendChild(btn);
+  });
+
+  updateQuizHUD();
+}
+
+function handleQuizAnswer(selectedBtn, selectedText) {
+  if (quizState.answered) return;
+  quizState.answered = true;
+  document.getElementById('passBtn').disabled = true;
+
+  const q = quizState.currentQuestion;
+  const isCorrect = selectedText === q.correctAnswer;
+  const allBtns = document.querySelectorAll('#quizOptionsGrid .option-btn');
+
+  allBtns.forEach(btn => {
+    btn.disabled = true;
+    const text = btn.querySelector('span:last-child').textContent;
+    if (text === q.correctAnswer) {
+      btn.classList.add('correct');
+    }
+  });
+
+  const feedbackEl = document.getElementById('quizFeedback');
+  const feedbackText = document.getElementById('quizFeedbackText');
+  feedbackEl.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-rose-50', 'border-rose-300', 'text-rose-900');
+
+  if (isCorrect) {
+    playSound('correct');
+    quizState.combo++;
+    quizState.correct++;
+    const bonus = quizState.combo >= 2 ? (quizState.combo - 1) * 2 : 0;
+    const gained = 10 + bonus;
+    quizState.score += gained;
+
+    feedbackEl.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+    feedbackText.innerHTML = `✅ <strong>Harika! +${gained} Puan</strong> ${bonus > 0 ? `(🔥 +${bonus} Seri Bonusu)` : ''}<br><span class="text-xs sm:text-sm font-semibold">${q.command.name}: ${q.command.shortDesc}</span>`;
+  } else {
+    playSound('wrong');
+    selectedBtn.classList.add('wrong');
+    quizState.combo = 0;
+    quizState.wrong++;
+    if (!quizState.mistakes.some(m => m.id === q.command.id)) {
+      quizState.mistakes.push(q.command);
+    }
+
+    feedbackEl.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+    feedbackText.innerHTML = `❌ <strong>Yanlış Cevap!</strong> Doğrusu yeşil ile işaretlendi.<br><span class="text-xs sm:text-sm font-semibold"><strong>${q.command.name}:</strong> ${q.command.shortDesc}</span>`;
+  }
+
+  updateQuizHUD();
+}
+
+function passQuestion() {
+  if (quizState.answered || quizState.passesLeft <= 0) return;
+  playSound('click');
+  quizState.passesLeft--;
+  updateQuizHUD();
+  loadNextQuizQuestion();
+}
+
+// ============================================================================
+// 6. MOD 2: KART EŞLEŞTİRME OYUNU (3 TUR x 6 ÇİFT = 18 KOMUT)
+// ============================================================================
+let matchState = {
+  round: 1,
+  totalRounds: 3,
+  score: 0,
+  correct: 0,
+  wrong: 0,
+  roundsData: [],
+  selectedLeftId: null,
+  selectedRightId: null,
+  matchedIds: new Set(),
+  mistakes: [],
+  lockBoard: false
+};
+
+function startMatchMode() {
+  playSound('click');
+  currentMode = 'match';
+  playerName = getPlayerName();
+  document.getElementById('matchPlayerDisplay').textContent = playerName;
+
+  const shuffledAll = shuffleArray(WORD_COMMANDS);
+  const roundsData = [
+    shuffledAll.slice(0, 6),
+    shuffledAll.slice(6, 12),
+    shuffledAll.slice(12, 18)
+  ];
+
+  matchState = {
+    round: 1,
+    totalRounds: 3,
+    score: 0,
+    correct: 0,
+    wrong: 0,
+    roundsData: roundsData,
+    selectedLeftId: null,
+    selectedRightId: null,
+    matchedIds: new Set(),
+    mistakes: [],
+    lockBoard: false
+  };
+
+  showScreen('matchScreen');
+  renderMatchRound();
+}
+
+function renderMatchRound() {
+  const currentPairs = matchState.roundsData[matchState.round - 1];
+  matchState.matchedIds = new Set();
+  matchState.selectedLeftId = null;
+  matchState.selectedRightId = null;
+  matchState.lockBoard = false;
+
+  document.getElementById('matchRound').textContent = matchState.round;
+  document.getElementById('matchScore').textContent = matchState.score;
+
+  const leftCol = document.getElementById('matchLeftCol');
+  const rightCol = document.getElementById('matchRightCol');
+  leftCol.innerHTML = '';
+  rightCol.innerHTML = '';
+
+  const leftItems = shuffleArray(currentPairs);
+  const rightItems = shuffleArray(currentPairs);
+
+  leftItems.forEach(cmd => {
+    const card = document.createElement('div');
+    card.className = 'match-card p-2.5 sm:p-3 flex flex-col items-center justify-center text-center';
+    card.dataset.id = cmd.id;
+    card.innerHTML = `
+      <div class="w-full h-16 sm:h-20 flex items-center justify-center mb-1.5 pointer-events-none">
+        ${cmd.svg}
+      </div>
+      <div class="text-xs sm:text-sm font-extrabold text-slate-800 leading-tight pointer-events-none">${cmd.name}</div>
+    `;
+    card.onclick = () => selectMatchCard('left', cmd.id, card);
+    leftCol.appendChild(card);
+  });
+
+  rightItems.forEach(cmd => {
+    const card = document.createElement('div');
+    card.className = 'match-card p-3 sm:p-3.5 flex items-center gap-3';
+    card.dataset.id = cmd.id;
+    card.innerHTML = `
+      <span class="w-7 h-7 rounded-full font-black text-xs flex items-center justify-center shrink-0 pointer-events-none" style="background: var(--primary-light); color: var(--primary);">?</span>
+      <span class="text-xs sm:text-sm font-bold text-slate-700 leading-snug pointer-events-none">${cmd.shortDesc}</span>
+    `;
+    card.onclick = () => selectMatchCard('right', cmd.id, card);
+    rightCol.appendChild(card);
+  });
+}
+
+function selectMatchCard(side, id, cardEl) {
+  if (matchState.lockBoard || matchState.matchedIds.has(id)) return;
+  playSound('click');
+
+  if (side === 'left') {
+    document.querySelectorAll('#matchLeftCol .match-card').forEach(c => c.classList.remove('selected'));
+    if (matchState.selectedLeftId === id) {
+      matchState.selectedLeftId = null;
+      return;
+    }
+    matchState.selectedLeftId = id;
+    cardEl.classList.add('selected');
+  } else {
+    document.querySelectorAll('#matchRightCol .match-card').forEach(c => c.classList.remove('selected'));
+    if (matchState.selectedRightId === id) {
+      matchState.selectedRightId = null;
+      return;
+    }
+    matchState.selectedRightId = id;
+    cardEl.classList.add('selected');
+  }
+
+  if (matchState.selectedLeftId !== null && matchState.selectedRightId !== null) {
+    checkMatchPair();
+  }
+}
+
+function checkMatchPair() {
+  matchState.lockBoard = true;
+  const leftId = matchState.selectedLeftId;
+  const rightId = matchState.selectedRightId;
+
+  const leftCard = document.querySelector(`#matchLeftCol .match-card[data-id="${leftId}"]`);
+  const rightCard = document.querySelector(`#matchRightCol .match-card[data-id="${rightId}"]`);
+
+  if (leftId === rightId) {
+    playSound('correct');
+    matchState.matchedIds.add(leftId);
+    matchState.correct++;
+    matchState.score += 10;
+    document.getElementById('matchScore').textContent = matchState.score;
+
+    leftCard.classList.remove('selected');
+    rightCard.classList.remove('selected');
+    leftCard.classList.add('matched');
+    rightCard.classList.add('matched');
+    rightCard.querySelector('span:first-child').textContent = '✓';
+    rightCard.querySelector('span:first-child').className = 'w-7 h-7 rounded-full font-black text-xs flex items-center justify-center shrink-0 bg-emerald-600 text-white pointer-events-none';
+
+    matchState.selectedLeftId = null;
+    matchState.selectedRightId = null;
+    matchState.lockBoard = false;
+
+    if (matchState.matchedIds.size === 6) {
+      setTimeout(() => {
+        if (matchState.round < matchState.totalRounds) {
+          matchState.round++;
+          renderMatchRound();
+        } else {
+          finishGame();
+        }
+      }, 650);
+    }
+  } else {
+    playSound('wrong');
+    matchState.wrong++;
+    matchState.score = Math.max(0, matchState.score - 2);
+    document.getElementById('matchScore').textContent = matchState.score;
+
+    const wrongCmd = WORD_COMMANDS.find(c => c.id === leftId);
+    if (wrongCmd && !matchState.mistakes.some(m => m.id === wrongCmd.id)) {
+      matchState.mistakes.push(wrongCmd);
+    }
+
+    leftCard.classList.add('error-shake');
+    rightCard.classList.add('error-shake');
+
+    setTimeout(() => {
+      leftCard.classList.remove('selected', 'error-shake');
+      rightCard.classList.remove('selected', 'error-shake');
+      matchState.selectedLeftId = null;
+      matchState.selectedRightId = null;
+      matchState.lockBoard = false;
+    }, 480);
+  }
+}
+
+// ============================================================================
+// 7. OYUN SONU EKRANI VE RAPORLAMA
+// ============================================================================
+// 4. GENEL OYUN DURUMU, KAYIT SİSTEMİ VE YARDIMCI FONKSİYONLAR
+// ============================================================================
+let currentMode = null; // 'quiz' | 'match'
+let playerName = 'Oyuncu';
+let playerClass = '-';
+
+const STORAGE_KEY_RESULTS = 'word_game_student_results_v1';
+const STORAGE_KEY_CLOUD_URL = 'word_game_cloud_endpoint_v1';
+const TEACHER_PIN = '1234';
+
+// URL parametresiyle gelen bulut bağlantısını otomatik algıla (Öğrenci paylaşım linki için)
+(function initCloudFromUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const cloudParam = params.get('cloud');
+    if (cloudParam) {
+      const decoded = atob(cloudParam);
+      if (decoded.startsWith('http')) {
+        localStorage.setItem(STORAGE_KEY_CLOUD_URL, decoded);
+      }
+    }
+  } catch (e) {}
+})();
+
+function getCloudEndpoint() {
+  return (localStorage.getItem(STORAGE_KEY_CLOUD_URL) || '').trim();
+}
+
+function setQuickClass(cls) {
+  playSound('click');
+  const input = document.getElementById('playerClassInput');
+  input.value = cls + ' / ';
+  input.focus();
+}
+
+function validateAndSetPlayer() {
+  const nameRaw = document.getElementById('playerNameInput').value.trim();
+  const classRaw = document.getElementById('playerClassInput').value.trim();
+  const warningEl = document.getElementById('nameWarningMsg');
+
+  if (!nameRaw) {
+    warningEl.classList.remove('hidden');
+    document.getElementById('playerNameInput').focus();
+    playSound('wrong');
+    return false;
+  }
+
+  warningEl.classList.add('hidden');
+  playerName = nameRaw;
+  playerClass = classRaw || 'Belirtilmedi';
+  return true;
+}
+
+function shuffleArray(arr) {
+// ... existing code ... -->
+function startQuizMode() {
+  if (!validateAndSetPlayer()) return;
+  playSound('click');
+  currentMode = 'quiz';
+  document.getElementById('quizPlayerDisplay').textContent = `${playerName} (${playerClass})`;
+
+  quizState = {
+    timer: 60,
+// ... existing code ... -->
+function startMatchMode() {
+  if (!validateAndSetPlayer()) return;
+  playSound('click');
+  currentMode = 'match';
+  document.getElementById('matchPlayerDisplay').textContent = `${playerName} (${playerClass})`;
+
+  const shuffledAll = shuffleArray(WORD_COMMANDS);
+// ... existing code ... -->
+// ============================================================================
+// 7. OYUN SONU EKRANI, SONUÇ KAYDETME VE ÖĞRETMEN PANELİ
+// ============================================================================
+async function saveGameResultRecord(record) {
+  // 1) Yerel hafızaya kaydet (localStorage)
+  let existing = [];
+  try {
+    existing = JSON.parse(localStorage.getItem(STORAGE_KEY_RESULTS) || '[]');
+  } catch (e) {
+    existing = [];
+  }
+  existing.unshift(record);
+  localStorage.setItem(STORAGE_KEY_RESULTS, JSON.stringify(existing));
+
+  const statusText = document.getElementById('saveStatusText');
+  statusText.textContent = 'Sonucun bu cihaza kaydedildi!';
+
+  // 2) Bulut bağlantısı varsa uzaktaki öğretmen listesine de gönder
+  const endpoint = getCloudEndpoint();
+  if (endpoint) {
+    try {
+      statusText.textContent = 'Sonucun öğretmen listesine gönderiliyor...';
+      if (endpoint.includes('firebaseio.com')) {
+        const cleanUrl = endpoint.replace(/\/$/, '') + '/word_results.json';
+        const res = await fetch(cleanUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        });
+        if (res.ok) {
+          statusText.textContent = '✅ Sonucun öğretmen listesine başarıyla gönderildi!';
+        }
+      } else {
+        // Google Apps Script veya özel webhook desteği
+        await fetch(endpoint, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        });
+        statusText.textContent = '✅ Sonucun öğretmen listesine gönderildi!';
+      }
+    } catch (err) {
+      statusText.textContent = '💾 Sonucun yerel hafızaya kaydedildi (Çevrimdışı mod).';
+    }
+  }
+}
+
+function finishGame() {
+  playSound('finish');
+  showScreen('endScreen');
+
+  let score = 0, correct = 0, wrong = 0, mistakes = [], modeLabel = '';
+
+  if (currentMode === 'quiz') {
+    score = quizState.score;
+    correct = quizState.correct;
+    wrong = quizState.wrong;
+    mistakes = quizState.mistakes;
+    modeLabel = 'Bilgi Yarışması';
+    document.getElementById('endExtraLabel').textContent = 'Kalan Pas';
+    document.getElementById('endExtraValue').textContent = quizState.passesLeft;
+  } else {
+    score = matchState.score;
+    correct = matchState.correct;
+    wrong = matchState.wrong;
+    mistakes = matchState.mistakes;
+    modeLabel = 'Kart Eşleştirme';
+    document.getElementById('endExtraLabel').textContent = 'Tamamlanan Tur';
+    document.getElementById('endExtraValue').textContent = '3 / 3';
+  }
+
+  // Sonucu kayıt altına al
+  const now = new Date();
+  const formattedDate = now.toLocaleDateString('tr-TR') + ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  saveGameResultRecord({
+    id: Date.now(),
+    name: playerName,
+    studentClass: playerClass,
+    mode: modeLabel,
+    score: score,
+    correct: correct,
+    wrong: wrong,
+    date: formattedDate
+  });
+
+  // Başarı Rozeti Hesapla
+  let badgeIcon = '🥉';
+// ... existing code ... -->
+  } else {
+    mistakesContainer.classList.add('hidden');
+  }
+}
+
+// ============================================================================
+// 8. ÖĞRETMEN PANELİ FONKSİYONLARI
+// ============================================================================
+let teacherAuthenticated = false;
+let cachedTeacherRecords = [];
+
+function openTeacherModal() {
+  playSound('click');
+  document.getElementById('teacherModal').classList.remove('hidden');
+  if (teacherAuthenticated) {
+    showTeacherDashboard();
+  } else {
+    document.getElementById('teacherLoginBox').classList.remove('hidden');
+    document.getElementById('teacherDashboardBox').classList.add('hidden');
+    document.getElementById('teacherPinInput').value = '';
+    document.getElementById('teacherPinError').classList.add('hidden');
+    setTimeout(() => document.getElementById('teacherPinInput').focus(), 100);
+  }
+}
+
+function closeTeacherModal() {
+  playSound('click');
+  document.getElementById('teacherModal').classList.add('hidden');
+}
+
+function verifyTeacherPin() {
+  const entered = document.getElementById('teacherPinInput').value.trim();
+  if (entered === TEACHER_PIN) {
+    playSound('correct');
+    teacherAuthenticated = true;
+    showTeacherDashboard();
+  } else {
+    playSound('wrong');
+    document.getElementById('teacherPinError').classList.remove('hidden');
+  }
+}
+
+async function showTeacherDashboard() {
+  document.getElementById('teacherLoginBox').classList.add('hidden');
+  document.getElementById('teacherDashboardBox').classList.remove('hidden');
+
+  const endpoint = getCloudEndpoint();
+  document.getElementById('cloudEndpointInput').value = endpoint;
+  updateShareLinkPreview();
+  await refreshTeacherResults();
+}
+
+function saveCloudEndpoint() {
+  const val = document.getElementById('cloudEndpointInput').value.trim();
+  localStorage.setItem(STORAGE_KEY_CLOUD_URL, val);
+  updateShareLinkPreview();
+  const fb = document.getElementById('cloudConfigFeedback');
+  fb.classList.remove('hidden');
+  fb.textContent = val
+    ? '✅ Bulut bağlantısı kaydedildi! Aşağıdaki Öğrenci Linkini kopyalayıp öğrencilerinizle paylaşabilirsiniz.'
+    : 'ℹ️ Bulut bağlantısı kaldırıldı. Sonuçlar yalnızca bu tarayıcıda tutulacak.';
+  playSound('correct');
+  refreshTeacherResults();
+}
+
+function updateShareLinkPreview() {
+  const endpoint = getCloudEndpoint();
+  const baseUrl = window.location.origin + window.location.pathname;
+  const previewEl = document.getElementById('shareLinkPreview');
+  if (endpoint) {
+    const shareUrl = `${baseUrl}?cloud=${btoa(endpoint)}`;
+    previewEl.textContent = shareUrl;
+  } else {
+    previewEl.textContent = baseUrl;
+  }
+}
+
+function copyStudentShareLink() {
+  const linkText = document.getElementById('shareLinkPreview').textContent;
+  const tempInput = document.createElement('input');
+  tempInput.value = linkText;
+  document.body.appendChild(tempInput);
+  tempInput.select();
+  document.execCommand('copy');
+  document.body.removeChild(tempInput);
+
+  playSound('correct');
+  const fb = document.getElementById('cloudConfigFeedback');
+  fb.classList.remove('hidden');
+  fb.textContent = '📋 Öğrenci paylaşım linki panoya kopyalandı! EBA / WhatsApp grubundan gönderebilirsiniz.';
+}
+
+async function refreshTeacherResults() {
+  let localList = [];
+  try {
+    localList = JSON.parse(localStorage.getItem(STORAGE_KEY_RESULTS) || '[]');
+  } catch (e) {
+    localList = [];
+  }
+
+  const endpoint = getCloudEndpoint();
+  const sourceBadge = document.getElementById('statStorageSource');
+
+  if (endpoint && endpoint.includes('firebaseio.com')) {
+    try {
+      sourceBadge.textContent = '☁️ Bulut + Yerel';
+      const cleanUrl = endpoint.replace(/\/$/, '') + '/word_results.json';
+      const res = await fetch(cleanUrl);
+      if (res.ok) {
+        const data = await res.json();
+        if (data) {
+          const cloudList = Object.values(data);
+          // Yerel ve bulut kayıtlarını id'ye göre birleştir
+          const map = new Map();
+          [...cloudList, ...localList].forEach(item => {
+            if (item && item.id) map.set(item.id, item);
+          });
+          cachedTeacherRecords = Array.from(map.values()).sort((a, b) => b.id - a.id);
+          renderTeacherTable();
+          return;
+        }
+      }
+    } catch (e) {
+      sourceBadge.textContent = '⚠️ Yerel (Çevrimdışı)';
+    }
+  } else {
+    sourceBadge.textContent = '💾 Yerel Hafıza';
+  }
+
+  cachedTeacherRecords = localList;
+  renderTeacherTable();
+}
+
+function renderTeacherTable() {
+  const search = document.getElementById('filterSearchInput').value.trim().toLowerCase();
+  const modeFilter = document.getElementById('filterModeSelect').value;
+
+  const filtered = cachedTeacherRecords.filter(r => {
+    const matchesSearch =
+      (r.name || '').toLowerCase().includes(search) ||
+      (r.studentClass || '').toLowerCase().includes(search);
+    const matchesMode = modeFilter === 'ALL' || r.mode === modeFilter;
+    return matchesSearch && matchesMode;
+  });
+
+  // İstatistikleri güncelle
+  document.getElementById('statTotalPlays').textContent = filtered.length;
+  if (filtered.length > 0) {
+    const sum = filtered.reduce((acc, r) => acc + (Number(r.score) || 0), 0);
+    const max = Math.max(...filtered.map(r => Number(r.score) || 0));
+    document.getElementById('statAvgScore').textContent = Math.round(sum / filtered.length);
+    document.getElementById('statMaxScore').textContent = max;
+  } else {
+    document.getElementById('statAvgScore').textContent = '0';
+    document.getElementById('statMaxScore').textContent = '0';
+  }
+
+  const tbody = document.getElementById('teacherResultsBody');
+  tbody.innerHTML = '';
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" class="py-8 text-center text-slate-400 font-bold">
+          Henüz kayıtlı öğrenci sonucu bulunmuyor.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  filtered.forEach((rec, idx) => {
+    const tr = document.createElement('tr');
+    tr.className = 'hover:bg-slate-50 transition';
+    tr.innerHTML = `
+      <td class="py-2.5 px-3.5 font-extrabold text-slate-400">${idx + 1}</td>
+      <td class="py-2.5 px-3.5 font-extrabold text-slate-800">${rec.name}</td>
+      <td class="py-2.5 px-3.5"><span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-xs font-bold">${rec.studentClass}</span></td>
+      <td class="py-2.5 px-3.5 text-xs font-bold">${rec.mode}</td>
+      <td class="py-2.5 px-3.5 font-black text-indigo-700">${rec.score}</td>
+      <td class="py-2.5 px-3.5 text-xs font-extrabold">
+        <span class="text-emerald-600">${rec.correct} D</span> / <span class="text-rose-600">${rec.wrong} Y</span>
+      </td>
+      <td class="py-2.5 px-3.5 text-xs text-slate-500">${rec.date}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function exportResultsCSV() {
+  if (cachedTeacherRecords.length === 0) return;
+  playSound('click');
+
+  // Türkçe Excel uyumlu UTF-8 BOM + noktalı virgül ayırıcı
+  const headers = ['Sıra', 'Adı Soyadı', 'Sınıf / No', 'Oyun Modu', 'Puan', 'Doğru', 'Yanlış', 'Tarih / Saat'];
+  const rows = cachedTeacherRecords.map((r, i) => [
+    i + 1,
+    `"${(r.name || '').replace(/"/g, '""')}"`,
+    `"${(r.studentClass || '').replace(/"/g, '""')}"`,
+    `"${r.mode}"`,
+    r.score,
+    r.correct,
+    r.wrong,
+    `"${r.date}"`
+  ]);
+
+  const csvContent = '\uFEFF' + [headers.join(';'), ...rows.map(e => e.join(';'))].join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `Word_Oyunu_Sonuclari_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+async function clearAllResults() {
+  playSound('click');
+  localStorage.removeItem(STORAGE_KEY_RESULTS);
+  const endpoint = getCloudEndpoint();
+  if (endpoint && endpoint.includes('firebaseio.com')) {
+    try {
+      await fetch(endpoint.replace(/\/$/, '') + '/word_results.json', { method: 'DELETE' });
+    } catch (e) {}
+  }
+  cachedTeacherRecords = [];
+  renderTeacherTable();
+}
+</script>
+</body>
+</html>
